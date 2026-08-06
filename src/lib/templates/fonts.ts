@@ -1,0 +1,68 @@
+import type { FontAsset } from '@/types';
+
+export const BUILTIN_FONTS: FontAsset[] = [
+  {
+    id: 'playfair',
+    name: 'Playfair Display',
+    family: 'Playfair Display',
+    category: 'serif',
+    is_active: true,
+    supports_tamil: false,
+  },
+  {
+    id: 'source-sans',
+    name: 'Source Sans 3',
+    family: 'Source Sans 3',
+    category: 'sans-serif',
+    is_active: true,
+    supports_tamil: false,
+  },
+  {
+    id: 'cormorant',
+    name: 'Cormorant Garamond',
+    family: 'Cormorant Garamond',
+    category: 'serif',
+    is_active: true,
+    supports_tamil: false,
+  },
+  {
+    id: 'montserrat',
+    name: 'Montserrat',
+    family: 'Montserrat',
+    category: 'sans-serif',
+    is_active: true,
+    supports_tamil: false,
+  },
+  {
+    id: 'great-vibes',
+    name: 'Great Vibes',
+    family: 'Great Vibes',
+    category: 'script',
+    is_active: true,
+    supports_tamil: false,
+  },
+  {
+    id: 'oswald',
+    name: 'Oswald',
+    family: 'Oswald',
+    category: 'display',
+    is_active: true,
+    supports_tamil: false,
+  },
+  {
+    id: 'noto-tamil',
+    name: 'Noto Sans Tamil',
+    family: 'Noto Sans Tamil',
+    category: 'sans-serif',
+    is_active: true,
+    supports_tamil: true,
+  },
+  {
+    id: 'mukta-tamil',
+    name: 'Mukta Malar',
+    family: 'Mukta Malar',
+    category: 'sans-serif',
+    is_active: true,
+    supports_tamil: true,
+  },
+];
