@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Church Poster Generator</title>
+    <meta
+      name="description"
+      content="Create beautiful church event posters in your browser. No install, no server."
+    />
+    <!-- Google Fonts for poster typography -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500&family=Great+Vibes&family=Montserrat:wght@400;600;700&family=Playfair+Display:wght@600;700&family=Source+Sans+3:ital,wght@0,400;0,600;0,700;1,400&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <div class="app-bg" aria-hidden="true"></div>
+
+    <header class="topbar glass">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">✦</span>
+        <div>
+          <h1>Church Poster Generator</h1>
+          <p>Design sacred invitations in minutes</p>
+        </div>
+      </div>
+      <div class="top-actions">
+        <button type="button" id="btnGenerate" class="btn btn-accent">
+          Generate Text
+        </button>
+        <button type="button" id="btnDownload" class="btn btn-primary">
+          Download PNG
+        </button>
+        <button type="button" id="btnPrint" class="btn btn-ghost">Print / PDF</button>
+        <button type="button" id="btnTogglePanels" class="btn btn-ghost mobile-only">
+          Panels
+        </button>
+      </div>
+    </header>
+
+    <main class="layout" id="appLayout">
+      <!-- LEFT: Poster settings -->
+      <aside class="panel left-panel glass" id="leftPanel">
+        <div class="panel-header">
+          <h2>Poster Settings</h2>
+          <button type="button" class="icon-btn close-panel" data-close="left" aria-label="Close">
+            ✕
+          </button>
+        </div>
+
+        <section class="section">
+          <h3>Event Details</h3>
+          <label>
+            Church Name
+            <input type="text" id="churchName" value="New Jerusalem Church" />
+          </label>
+          <label>
+            Event Title
+            <input type="text" id="eventTitle" value="Sunday Worship" />
+          </label>
+          <label>
+            Date
+            <input type="text" id="eventDate" value="Sunday, 9 August 2026" />
+          </label>
+          <label>
+            Time
+            <input type="text" id="eventTime" value="10:00 AM" />
+          </label>
+          <label>
+            Venue
+            <input type="text" id="venue" value="Main Sanctuary" />
+          </label>
+          <label>
+            Speaker
+            <input type="text" id="speaker" value="Pastor John Samuel" />
+          </label>
+          <label>
+            Bible Verse
+            <textarea id="bibleVerse" rows="3">
+"Great is Your faithfulness." — Lamentations 3:23</textarea
+            >
+          </label>
+          <label>
+            Invitation / Welcome
+            <textarea id="inviteText" rows="3">
+You are warmly invited to join us for a blessed time of worship and fellowship.</textarea
+            >
+          </label>
+        </section>
+
+        <section class="section">
+          <h3>Church Logo</h3>
+          <label class="file-label">
+            Upload Logo
+            <input type="file" id="logoUpload" accept="image/*" />
+          </label>
+          <label>
+            Logo Size
+            <input type="range" id="logoSize" min="40" max="220" value="96" />
+          </label>
+          <p class="hint">Drag the logo on the poster to reposition it.</p>
+          <button type="button" id="btnClearLogo" class="btn btn-ghost full">
+            Remove Logo
+          </button>
+        </section>
+
+        <section class="section">
+          <h3>Background</h3>
+          <label class="file-label">
+            Upload Background
+            <input type="file" id="bgUpload" accept="image/*" />
+          </label>
+          <p class="hint">Or pick a gradient:</p>
+          <div class="swatch-grid" id="gradientSwatches"></div>
+          <label>
+            Blur
+            <input type="range" id="bgBlur" min="0" max="20" value="0" />
+          </label>
+          <label>
+            Brightness
+            <input type="range" id="bgBrightness" min="40" max="160" value="100" />
+          </label>
+          <button type="button" id="btnClearBg" class="btn btn-ghost full">
+            Clear Uploaded Image
+          </button>
+        </section>
+
+        <section class="section">
+          <h3>Selected Text Style</h3>
+          <p class="hint" id="selectedLayerLabel">Select a text layer on the poster</p>
+          <label>
+            Font
+            <select id="fontFamily">
+              <option value="Playfair Display">Playfair Display</option>
+              <option value="Source Sans 3">Source Sans 3</option>
+              <option value="Montserrat">Montserrat</option>
+              <option value="Cormorant Garamond">Cormorant Garamond</option>
+              <option value="Great Vibes">Great Vibes</option>
+              <option value="Georgia">Georgia</option>
+              <option value="Arial">Arial</option>
+            </select>
+          </label>
+          <label>
+            Font Size
+            <input type="range" id="fontSize" min="14" max="96" value="42" />
+          </label>
+          <label>
+            Font Color
+            <input type="color" id="fontColor" value="#f5e6c8" />
+          </label>
+          <div class="toggle-row">
+            <label class="check">
+              <input type="checkbox" id="fontBold" /> Bold
+            </label>
+            <label class="check">
+              <input type="checkbox" id="fontItalic" /> Italic
+            </label>
+            <label class="check">
+              <input type="checkbox" id="fontShadow" checked /> Shadow
+            </label>
+          </div>
+          <p class="hint">Drag any text on the poster to move it.</p>
+        </section>
+      </aside>
+
+      <!-- CENTER: Canvas -->
+      <section class="canvas-wrap">
+        <div class="canvas-toolbar glass">
+          <span id="templateNameBadge">Sunday Worship</span>
+          <span class="spacer"></span>
+          <button type="button" id="btnResetLayout" class="btn btn-ghost">
+            Reset Layout
+          </button>
+        </div>
+        <div class="canvas-stage glass">
+          <canvas id="posterCanvas" width="1080" height="1350"></canvas>
+        </div>
+        <p class="canvas-hint">Tip: click text or logo to select, then drag to move.</p>
+      </section>
+
+      <!-- RIGHT: Templates -->
+      <aside class="panel right-panel glass" id="rightPanel">
+        <div class="panel-header">
+          <h2>Templates</h2>
+          <button type="button" class="icon-btn close-panel" data-close="right" aria-label="Close">
+            ✕
+          </button>
+        </div>
+        <div class="template-list" id="templateList"></div>
+      </aside>
+    </main>
+
+    <footer class="footer">
+      <p>Open <code>index.html</code> in any browser — no server required.</p>
+    </footer>
+
+    <script src="script.js"></script>
+  </body>
+</html>
