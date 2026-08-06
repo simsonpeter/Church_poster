@@ -10,6 +10,11 @@ const KEYS = {
   session: 'cpg_session',
 } as const;
 
+type Session = { user: Profile };
+
+let memorySession: Session | null | undefined;
+const listeners = new Set<() => void>();
+
 function canUseStorage() {
   return typeof window !== 'undefined';
 }
@@ -29,6 +34,10 @@ function write<T>(key: string, value: T) {
   localStorage.setItem(key, JSON.stringify(value));
 }
 
+function notify() {
+  listeners.forEach((listener) => listener());
+}
+
 export function isDemoMode() {
   return (
     process.env.NEXT_PUBLIC_DEMO_MODE === 'true' ||
@@ -37,18 +46,43 @@ export function isDemoMode() {
   );
 }
 
+export function subscribeDemoSession(listener: () => void) {
+  listeners.add(listener);
+  return () => listeners.delete(listener);
+}
+
+export function getDemoSessionSnapshot(): Profile | null {
+  if (memorySession !== undefined) {
+    return memorySession?.user ?? null;
+  }
+  if (!canUseStorage()) return null;
+  memorySession = read<Session | null>(KEYS.session, null);
+  return memorySession?.user ?? null;
+}
+
+export function getDemoSessionServerSnapshot(): Profile | null {
+  return null;
+}
+
 export const demoStore = {
-  getSession(): { user: Profile } | null {
-    return read(KEYS.session, null);
+  getSession(): Session | null {
+    if (memorySession !== undefined) return memorySession;
+    if (!canUseStorage()) return null;
+    memorySession = read<Session | null>(KEYS.session, null);
+    return memorySession;
   },
 
   setSession(profile: Profile | null) {
     if (!profile) {
+      memorySession = null;
       if (canUseStorage()) localStorage.removeItem(KEYS.session);
+      notify();
       return;
     }
-    write(KEYS.session, { user: profile });
+    memorySession = { user: profile };
+    write(KEYS.session, memorySession);
     write(KEYS.profile, profile);
+    notify();
   },
 
   getProfile(): Profile | null {
@@ -58,7 +92,11 @@ export const demoStore = {
   upsertProfile(profile: Profile) {
     write(KEYS.profile, profile);
     const session = this.getSession();
-    if (session) write(KEYS.session, { user: profile });
+    if (session) {
+      memorySession = { user: profile };
+      write(KEYS.session, memorySession);
+      notify();
+    }
   },
 
   listPosters(userId: string): Poster[] {

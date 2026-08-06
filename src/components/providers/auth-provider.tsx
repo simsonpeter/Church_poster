@@ -11,7 +11,13 @@ import {
 } from 'react';
 import { nanoid } from 'nanoid';
 import { createClient } from '@/lib/supabase/client';
-import { demoStore, isDemoMode } from '@/lib/utils/demo-store';
+import {
+  demoStore,
+  getDemoSessionServerSnapshot,
+  getDemoSessionSnapshot,
+  isDemoMode,
+  subscribeDemoSession,
+} from '@/lib/utils/demo-store';
 import type { Language, Profile } from '@/types';
 
 interface AuthContextValue {
@@ -46,25 +52,15 @@ function makeDemoProfile(email: string, fullName: string, role: 'user' | 'admin'
   };
 }
 
-const emptySubscribe = () => () => {};
-
-function useDemoSessionUser() {
-  return useSyncExternalStore(
-    emptySubscribe,
-    () => demoStore.getSession()?.user ?? null,
-    () => null,
-  );
-}
-
 export function AuthProvider({ children }: { children: React.ReactNode }) {
   const demo = isDemoMode();
-  const demoUser = useDemoSessionUser();
+  const demoUser = useSyncExternalStore(
+    subscribeDemoSession,
+    getDemoSessionSnapshot,
+    getDemoSessionServerSnapshot,
+  );
   const [user, setUser] = useState<Profile | null>(null);
   const [loading, setLoading] = useState(!demo);
-  const [demoVersion, setDemoVersion] = useState(0);
-
-  // Re-read demo session when version bumps after sign-in/out
-  const effectiveUser = demo ? (demoVersion >= 0 ? demoStore.getSession()?.user ?? demoUser : demoUser) : user;
 
   useEffect(() => {
     if (demo) return;
@@ -130,7 +126,6 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
             ? existing
             : makeDemoProfile(email, email.split('@')[0] ?? 'User');
         demoStore.setSession(profile);
-        setDemoVersion((v) => v + 1);
         return {};
       }
 
@@ -147,7 +142,6 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       if (demo) {
         const profile = makeDemoProfile(email, fullName);
         demoStore.setSession(profile);
-        setDemoVersion((v) => v + 1);
         return {};
       }
 
@@ -167,7 +161,6 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     if (demo) {
       const profile = makeDemoProfile('google.user@church.org', 'Google User');
       demoStore.setSession(profile);
-      setDemoVersion((v) => v + 1);
       return {};
     }
 
@@ -189,13 +182,11 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       role,
     );
     demoStore.setSession(profile);
-    setDemoVersion((v) => v + 1);
   }, []);
 
   const signOut = useCallback(async () => {
     if (demo) {
       demoStore.setSession(null);
-      setDemoVersion((v) => v + 1);
       return;
     }
     const supabase = createClient();
@@ -210,7 +201,6 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       const updated = { ...current, ...patch, updated_at: new Date().toISOString() };
       if (demo) {
         demoStore.upsertProfile(updated);
-        setDemoVersion((v) => v + 1);
         return;
       }
       const supabase = createClient();
@@ -222,7 +212,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   const value = useMemo(
     () => ({
-      user: effectiveUser,
+      user: demo ? demoUser : user,
       loading: demo ? false : loading,
       isDemo: demo,
       signInWithEmail,
@@ -233,9 +223,10 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       updateProfile,
     }),
     [
-      effectiveUser,
-      loading,
       demo,
+      demoUser,
+      user,
+      loading,
       signInWithEmail,
       signUpWithEmail,
       signInWithGoogle,
