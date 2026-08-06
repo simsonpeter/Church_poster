@@ -544,7 +544,7 @@
 
   function normalizeColor(color) {
     // canvas may use #rgb/#rrggbb; color input needs #rrggbb
-    if /^#[0-9a-fA-F]{6}$/.test(color)) return color;
+    if (/^#[0-9a-fA-F]{6}$/.test(color)) return color;
     if (/^#[0-9a-fA-F]{3}$/.test(color)) {
       return (
         "#" +
